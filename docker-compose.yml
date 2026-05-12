@@ -1,0 +1,32 @@
+# Agent API + Postgres + approval/trace dashboard.
+#   docker compose up --build
+#   API: http://localhost:8000/docs   Dashboard: http://localhost:8501
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: agent
+      POSTGRES_DB: agent
+    ports: ["5432:5432"]
+    volumes: ["pg_data:/var/lib/postgresql/data"]
+
+  api:
+    build: .
+    ports: ["8000:8000"]
+    depends_on: [postgres]
+    environment:
+      database_url: postgresql+psycopg2://agent:agent@postgres:5432/agent
+      llm_provider: ${LLM_PROVIDER:-test}
+      openai_api_key: ${OPENAI_API_KEY:-}
+
+  dashboard:
+    build: .
+    command: streamlit run ui/streamlit_app.py --server.address 0.0.0.0 --server.port 8501
+    ports: ["8501:8501"]
+    depends_on: [api]
+    environment:
+      AGENT_API_URL: http://api:8000
+
+volumes:
+  pg_data:
