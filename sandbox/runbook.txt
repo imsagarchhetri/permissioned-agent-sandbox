@@ -1,0 +1,3 @@
+Runbook: Password Reset
+To reset a password, use the admin console under Users > Reset.
+Rate limits apply: 5 resets per hour.
